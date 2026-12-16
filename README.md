@@ -1,31 +1,50 @@
 # TubeScript Pro
 
-Extensão para Google Chrome (**Manifest V3**) focada em **YouTube** para extrair transcrições e legendas no **idioma original do vídeo** nos formatos **SRT** e **TXT**, além de transcrever arquivos de áudio/vídeo locais via **Whisper AI**.
+Extensão gratuita para Google Chrome (**Manifest V3**) focada em **YouTube** para baixar transcrições e legendas no **idioma original do vídeo** nos formatos **`.SRT`** (com tempo) e **`.TXT`** (texto limpo), além de transcrever arquivos de áudio/vídeo locais com **Whisper AI**.
 
-## Recursos
-- **Extração Multi-Fallback para YouTube (`watch`, `shorts`, `live`, `youtu.be`):**
-  1. Innertube (`ANDROID` / `IOS` / `TVHTML5`) para leitura direta sem exigir login
-  2. Player autenticado da aba aberta do YouTube (`world: "MAIN"`)
-  3. Fallback externo (`DownSub`) com failover automático entre formatos
-- **Idioma Original + Formatos Limpos:** baixa apenas a faixa no idioma original do vídeo em **`.SRT`** (com timestamps) ou **`.TXT`** (texto limpo), além de pré-visualização e cópia rápida.
-- **Transcrição de Áudio/Vídeo Local (Whisper AI):** aba dedicada para enviar arquivos locais (com compressão automática para 16 kHz) usando sua própria chave Groq/OpenAI salva localmente no `chrome.storage.local`.
-- **Privacidade:** nenhuma chave de API vem embutida no código; todas as configurações ficam apenas no navegador do usuário.
+> 🎥 **Tutorial em vídeo:** *(adicione aqui o link do seu vídeo assim que gravar)*
 
-## Instalação (Modo Desenvolvedor)
-1. Baixe ou clone este repositório:
-   ```bash
-   git clone https://github.com/layguxx1/tubescript-pro.git
+---
+
+## Como Instalar (Passo a Passo para Qualquer Pessoa)
+
+Você **não precisa saber programar** para usar:
+
+1. Aqui nesta página do GitHub, clique no botão verde **`<> Code`** e depois em **`Download ZIP`**.
+2. Extraia o arquivo `.zip` baixado para uma pasta fixa no seu computador (por exemplo, dentro de `Documentos\TubeScript-Pro`).
+   - ⚠️ **Importante:** não apague essa pasta depois, pois o Chrome lê a extensão direto dela.
+3. No Google Chrome (ou Edge / Brave), digite na barra de endereços e aperte **Enter**:
+   ```text
+   chrome://extensions/
    ```
-2. Abra `chrome://extensions/` no Google Chrome (ou Edge/Brave).
-3. Ative o **Modo do desenvolvedor**.
-4. Clique em **Carregar sem compactação** e selecione a pasta do projeto.
+4. No canto superior direito, ative a chave **Modo do desenvolvedor**.
+5. Clique no botão **Carregar sem compactação** (canto superior esquerdo) e selecione a pasta extraída (onde está o arquivo `manifest.json`).
+6. Clique no ícone de quebra-cabeça (Extensões) ao lado da barra de endereços e fixe o **TubeScript Pro** (**TS**).
+
+---
+
+## Como Usar no YouTube
+
+1. Abra qualquer vídeo do YouTube (`watch`, `shorts` ou `live`).
+2. Clique no ícone **TS (TubeScript Pro)** na barra do Chrome.
+3. Clique em **⚡ Detectar Vídeo da Aba Atual** (ou cole o link e clique em **🔍 Buscar Legendas & Transcrições**).
+4. Escolha o formato desejado na linha do idioma original:
+   - **📄 SRT** — baixa com marcação de tempo (ideal para edição/legendagem).
+   - **📝 TXT** — baixa apenas o texto limpo (ideal para leitura, resumo ou IA).
+   - **👁️** — abre o texto na hora para ler ou copiar com 1 clique.
+
+### Transcrever Áudio / Vídeo Local (Opcional — Whisper AI)
+- Se quiser transcrever um arquivo `.mp3`, `.mp4`, `.wav` ou `.m4a` do seu PC, abra a aba **🎙️ Áudio / Vídeo Local** na extensão e cole sua chave gratuita da Groq (`gsk_...`) na aba **⚙️ Configurações**.
+- Sua chave fica salva **apenas no seu navegador** (`chrome.storage.local`).
+
+---
 
 ## Estrutura do Projeto
-- `manifest.json` — Configuração Manifest V3 restrita a YouTube e APIs de transcrição
-- `background.js` — Service Worker com regras `declarativeNetRequest` e orquestração multi-fallback
+- `manifest.json` — Configuração Manifest V3 restrita ao YouTube e APIs de transcrição
+- `background.js` — Service Worker com regras `declarativeNetRequest` e cascata multi-fallback
 - `content.js` / `content.css` — Painel discreto opcional na página do YouTube
 - `popup.html` / `popup.css` / `popup.js` — Interface compacta da extensão
-- `lib/downsub-client.js` — Motor de resolução e conversão SRT/TXT
+- `lib/downsub-client.js` — Motor de extração e conversão SRT/TXT
 - `lib/audio-transcriber.js` — Compressor 16 kHz e cliente Whisper para arquivos locais
 
 ## Licença
