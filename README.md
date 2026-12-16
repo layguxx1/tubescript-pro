@@ -2,7 +2,7 @@
 
 Extensão gratuita para Google Chrome (**Manifest V3**) focada em **YouTube** para baixar transcrições e legendas no **idioma original do vídeo** nos formatos **`.SRT`** (com tempo) e **`.TXT`** (texto limpo), além de transcrever arquivos de áudio/vídeo locais com **Whisper AI**.
 
-> 🎥 **Tutorial em vídeo:** *(adicione aqui o link do seu vídeo assim que gravar)*
+> 🎥 **Tutorial em vídeo:** [Assistir / Baixar tutorial passo a passo (`tubescript-pro-tutorial.mp4`)](https://github.com/layguxx1/tubescript-pro/releases/download/v4.0.0/tubescript-pro-tutorial.mp4) • [Página da versão v4.0.0](https://github.com/layguxx1/tubescript-pro/releases/tag/v4.0.0)
 
 ---
 
