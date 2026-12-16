@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TubeScript Pro v4.0 — YouTube Transcriber</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-badge">TS</div>
+        <div class="title-wrap">
+          <h1>TubeScript Pro</h1>
+          <span class="sub-text">YouTube SRT & TXT • Idioma Original</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-studio" class="btn-studio" title="Abrir em janela fixa (não fecha ao escolher arquivos)">
+          🖥️ Fixar
+        </button>
+        <span class="version-tag">v4.0 Pro</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="tab-link">
+        <span class="icon">🌐</span> Link de Vídeo
+      </button>
+      <button class="nav-btn" data-tab="tab-audio">
+        <span class="icon">🎙️</span> Áudio / Vídeo Local
+      </button>
+      <button class="nav-btn" data-tab="tab-settings">
+        <span class="icon">⚙️</span> Configurações
+      </button>
+    </nav>
+
+    <!-- TAB 1: Link de Vídeo (Multi-Tier Engine + Whisper AI) -->
+    <main class="tab-content active" id="tab-link">
+      <div class="quick-detect-bar">
+        <button id="btn-detect-tab" class="btn-detect" title="Pega o link e o stream do vídeo aberto na aba ativa">
+          ⚡ Detectar Vídeo da Aba Atual
+        </button>
+      </div>
+
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="url" id="input-video-url" placeholder="Cole o link do YouTube (watch, shorts, live, youtu.be)..." autocomplete="off">
+          <button id="btn-paste" class="btn-paste" title="Colar da área de transferência">📋 Colar</button>
+        </div>
+        <button id="btn-search-subs" class="btn-primary">
+          <span class="btn-icon">🔍</span> Buscar Legendas & Transcrições
+        </button>
+      </div>
+
+      <!-- State: Loading -->
+      <div id="link-loading" class="state-loading" style="display:none;">
+        <div class="spinner"></div>
+        <p class="loading-msg" id="loading-msg">Consultando motores de legendas e analisando mídia...</p>
+      </div>
+
+      <!-- State: Error -->
+      <div id="link-error" class="alert-error" style="display:none;">
+        <span class="error-icon">⚠️</span>
+        <span id="error-msg" class="error-text">Nenhuma legenda encontrada.</span>
+      </div>
+
+      <!-- State: Video Results -->
+      <div id="video-result" class="result-card" style="display:none;">
+        <div class="video-meta">
+          <img id="res-thumb" class="video-thumb" src="" alt="Thumbnail">
+          <div class="video-info">
+            <span class="platform-tag" id="res-platform">YouTube</span>
+            <h3 id="res-title" class="video-title">Título do Vídeo</h3>
+            <span class="video-duration" id="res-duration">⏱ 00:00</span>
+          </div>
+        </div>
+
+        <div class="subs-header">
+          <h4>Transcrição Original (<span id="subs-count">0</span>):</h4>
+        </div>
+
+        <div id="subs-list" class="subs-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: Áudio & Vídeo File Transcriber -->
+    <main class="tab-content" id="tab-audio">
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-icon">📁</div>
+        <p class="drop-title">Arraste um áudio ou vídeo aqui</p>
+        <p class="drop-subtitle">Suporta MP3, WAV, M4A, OGG, MP4, MOV, MKV, WEBM (até 200MB+ com compressão automática 16kHz)</p>
+        <button class="btn-browse" id="btn-browse">Escolher Arquivo</button>
+        <input type="file" id="file-input" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.mp4,.webm,.mkv,.mov" style="display:none;">
+      </div>
+
+      <div id="file-selected-box" class="file-meta-card" style="display:none;">
+        <div class="file-icon">🎵</div>
+        <div class="file-info">
+          <span class="file-name" id="file-name">audio.mp3</span>
+          <span class="file-size" id="file-size">0 MB</span>
+        </div>
+        <button class="btn-remove-file" id="btn-remove-file" title="Remover">✕</button>
+      </div>
+
+      <div class="transcribe-options">
+        <div class="option-row">
+          <label>Motor de Transcrição:</label>
+          <select id="select-engine" class="custom-select">
+            <option value="whisper-turbo" selected>🚀 Whisper v3 Turbo (Ultra Rápido)</option>
+            <option value="whisper-v3">🎯 Whisper Large v3 (Máxima Precisão)</option>
+            <option value="native">💻 Navegador Nativo (Requer Janela Fixa)</option>
+          </select>
+        </div>
+
+        <div class="option-row">
+          <label>Idioma do Áudio:</label>
+          <select id="select-audio-lang" class="custom-select">
+            <option value="pt" selected>Português (Brasil)</option>
+            <option value="auto">Detectar Automaticamente</option>
+            <option value="en">Inglês (English)</option>
+            <option value="es">Espanhol (Español)</option>
+            <option value="fr">Francês (Français)</option>
+            <option value="de">Alemão (Deutsch)</option>
+            <option value="it">Italiano (Italiano)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btn-start-transcribe" class="btn-primary btn-transcribe" disabled>
+        <span class="btn-icon">🎙️</span> Transcrever Arquivo Agora
+      </button>
+
+      <!-- Transcribe Progress & Output -->
+      <div id="transcribe-progress-wrap" class="progress-wrap" style="display:none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="transcribe-progress-fill"></div>
+        </div>
+        <span class="progress-status" id="transcribe-status">Transcrevendo áudio...</span>
+      </div>
+
+      <div id="transcribe-output-box" class="output-box" style="display:none;">
+        <div class="output-header">
+          <span class="output-title">✓ Transcrição Concluída:</span>
+          <div class="output-actions">
+            <button id="btn-copy-transcription" class="btn-mini" title="Copiar tudo">📋 Copiar</button>
+            <button id="btn-save-txt" class="btn-mini" title="Salvar em arquivo .TXT">📝 TXT</button>
+            <button id="btn-save-srt" class="btn-mini btn-mini-primary" title="Salvar em arquivo .SRT com tempo">📄 SRT</button>
+            <button id="btn-save-vtt" class="btn-mini" title="Salvar em arquivo .VTT">VTT</button>
+          </div>
+        </div>
+        <div class="output-text" id="transcription-text" contenteditable="true" spellcheck="false"></div>
+        <div class="output-footer">
+          <span id="output-stats">0 palavras • 0 caracteres</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: Configurações & Ajuda -->
+    <main class="tab-content" id="tab-settings">
+      <div class="settings-section">
+        <h3>🔑 Chave da API Whisper AI (Groq Grátis ou OpenAI)</h3>
+        <p class="settings-desc">
+          Para transcrever vídeos sem legenda (Reels, TikTok, X) e arquivos MP3/MP4 em <strong>3 segundos</strong>, insira sua chave gratuita da Groq (<code>gsk_...</code>) ou OpenAI (<code>sk-...</code>):
+        </p>
+        <div class="input-wrapper">
+          <input type="password" id="input-api-key" placeholder="gsk_..." autocomplete="off">
+          <button id="btn-toggle-key" class="btn-paste" title="Mostrar/Ocultar">👁️</button>
+        </div>
+        <div class="key-help-row">
+          <a href="https://console.groq.com/keys" target="_blank" class="link-external">
+            ↗ Criar chave grátis na Groq (15s)
+          </a>
+          <button id="btn-test-key" class="btn-mini">⚡ Validar Chave</button>
+        </div>
+        <span id="key-status-msg" class="key-status-msg" style="display:none;"></span>
+      </div>
+
+      <div class="settings-section">
+        <h3>⚙️ Preferências de Formatação</h3>
+        <label class="setting-toggle">
+          <input type="checkbox" id="pref-clean-tags" checked>
+          <span>Remover marcadores sonoros (Ex: <em>[Música]</em>, <em>[Aplausos]</em>, <em>♪</em>) ao baixar TXT</span>
+        </label>
+        <label class="setting-toggle">
+          <input type="checkbox" id="pref-include-timestamps">
+          <span>Incluir marcação de tempo <code>[00:15]</code> ao baixar ou copiar TXT</span>
+        </label>
+        <label class="setting-toggle">
+          <input type="checkbox" id="pref-save-history" checked>
+          <span>Salvar histórico de transcrições recentes</span>
+        </label>
+      </div>
+
+      <div class="settings-section">
+        <h3>📜 Histórico Recente</h3>
+        <div id="history-list" class="history-list">
+          <p class="empty-history">Nenhuma transcrição recente ainda.</p>
+        </div>
+        <button id="btn-clear-history" class="btn-secondary" style="margin-top: 8px;">🗑️ Limpar Histórico</button>
+      </div>
+    </main>
+
+    <!-- Subtitle Preview Modal -->
+    <div id="preview-modal" class="modal-backdrop" style="display:none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Pré-visualização da Transcrição</h3>
+          <button id="btn-close-modal" class="btn-close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-content"></div>
+        <div class="modal-footer">
+          <button id="modal-btn-ts" class="btn-mini" title="Alternar exibição de tempo">⏱️ Tempo</button>
+          <button id="modal-btn-copy" class="btn-mini">📋 Copiar</button>
+          <button id="modal-btn-txt" class="btn-mini">📝 TXT</button>
+          <button id="modal-btn-srt" class="btn-mini btn-mini-primary">📄 SRT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="popup-toast" class="popup-toast" style="display:none;"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="lib/crypto-js.min.js"></script>
+  <script src="lib/downsub-client.js"></script>
+  <script src="lib/audio-transcriber.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

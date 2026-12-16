@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "TubeScript Pro — YouTube Transcript & Audio Transcriber",
+  "version": "4.0.0",
+  "description": "Extraia transcrições e legendas (SRT e TXT no idioma original) de vídeos do YouTube ou transcreva áudios locais com Whisper AI.",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_title": "TubeScript Pro v4.0"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "downloads",
+    "storage",
+    "activeTab",
+    "tabs",
+    "scripting",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://*.googlevideo.com/*",
+    "*://*.downsub.com/*",
+    "*://api.groq.com/*",
+    "*://api.openai.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
