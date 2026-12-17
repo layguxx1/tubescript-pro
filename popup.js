@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btnPaste = document.getElementById("btn-paste");
   const btnDetectTab = document.getElementById("btn-detect-tab");
   const btnSearchSubs = document.getElementById("btn-search-subs");
+  const linkEmpty = document.getElementById("link-empty");
   const linkLoading = document.getElementById("link-loading");
   const loadingMsg = document.getElementById("loading-msg");
   const linkError = document.getElementById("link-error");
@@ -170,32 +171,36 @@ document.addEventListener("DOMContentLoaded", async () => {
   //  2. TAB 1: VIDEO LINK DOWNLOADER & WHISPER AI STREAM
   // ══════════════════════════════════════════════════════
 
-  btnPaste.addEventListener("click", async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) {
-        inputVideoUrl.value = text.trim();
-        searchSubtitles(text.trim());
+  if (btnPaste) {
+    btnPaste.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          inputVideoUrl.value = text.trim();
+          searchSubtitles(text.trim());
+        }
+      } catch (_) {
+        inputVideoUrl.focus();
       }
-    } catch (_) {
-      inputVideoUrl.focus();
-    }
-  });
+    });
+  }
 
-  btnDetectTab.addEventListener("click", async () => {
-    const res = await sendRuntimeMessageWithTimeout({ action: "getActiveTabUrl" }, 4000);
-    if (res?.success && res.url) {
-      const u = res.url;
-      if (u.startsWith("http")) {
-        inputVideoUrl.value = u;
-        searchSubtitles(u);
+  if (btnDetectTab) {
+    btnDetectTab.addEventListener("click", async () => {
+      const res = await sendRuntimeMessageWithTimeout({ action: "getActiveTabUrl" }, 4000);
+      if (res?.success && res.url) {
+        const u = res.url;
+        if (u.startsWith("http")) {
+          inputVideoUrl.value = u;
+          searchSubtitles(u);
+        } else {
+          showLinkError("A aba atual não contém uma URL de vídeo válida.");
+        }
       } else {
-        showLinkError("A aba atual não contém uma URL de vídeo válida.");
+        showLinkError(res?.error || "Não foi possível detectar a aba ativa.");
       }
-    } else {
-      showLinkError(res?.error || "Não foi possível detectar a aba ativa.");
-    }
-  });
+    });
+  }
 
   btnSearchSubs.addEventListener("click", () => {
     const url = inputVideoUrl.value.trim();
@@ -352,9 +357,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function searchSubtitles(videoUrl) {
     const seq = ++activeSearchSeq;
     hideLinkError();
+    if (linkEmpty) linkEmpty.style.display = "none";
     videoResult.style.display = "none";
     linkLoading.style.display = "flex";
-    loadingMsg.textContent = "Consultando motores de legendas e analisando mídia...";
+    loadingMsg.textContent = "Buscando transcrição...";
 
     try {
       // Query background broker first (includes active tab DOM/React Fiber + YouTube live player context)
@@ -562,29 +568,29 @@ document.addEventListener("DOMContentLoaded", async () => {
       const actions = document.createElement("div");
       actions.className = "sub-actions";
 
-      // 1. SRT button
-      const btnSrt = document.createElement("button");
-      btnSrt.className = "btn-mini btn-mini-primary";
-      btnSrt.textContent = "📄 SRT";
-      btnSrt.title = "Baixar com marcação de tempo (.srt)";
-      btnSrt.addEventListener("click", (e) => handleDownloadSub(sub, "srt", e.currentTarget));
-
-      // 2. TXT button
+      // 1. TXT button (primary — clean plain text)
       const btnTxt = document.createElement("button");
-      btnTxt.className = "btn-mini";
-      btnTxt.textContent = "📝 TXT";
+      btnTxt.className = "btn-mini btn-mini-primary";
+      btnTxt.textContent = "TXT";
       btnTxt.title = "Baixar texto limpo (.txt)";
       btnTxt.addEventListener("click", (e) => handleDownloadSub(sub, "txt", e.currentTarget));
+
+      // 2. SRT button (secondary — with timestamps)
+      const btnSrt = document.createElement("button");
+      btnSrt.className = "btn-mini";
+      btnSrt.textContent = "SRT";
+      btnSrt.title = "Baixar com marcação de tempo (.srt)";
+      btnSrt.addEventListener("click", (e) => handleDownloadSub(sub, "srt", e.currentTarget));
 
       // 3. Preview button
       const btnPreview = document.createElement("button");
       btnPreview.className = "btn-mini";
-      btnPreview.textContent = "👁️";
+      btnPreview.textContent = "Ler";
       btnPreview.title = "Pré-visualizar e copiar";
       btnPreview.addEventListener("click", () => handlePreviewSub(sub));
 
-      actions.appendChild(btnSrt);
       actions.appendChild(btnTxt);
+      actions.appendChild(btnSrt);
       actions.appendChild(btnPreview);
 
       row.appendChild(left);
@@ -1069,24 +1075,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Auto-detect on popup open if active tab is YouTube or supported video platform
+  // Auto-detect YouTube video on popup open (0 extra clicks)
   if (!initialTab) {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs && tabs[0]?.url) {
         const u = tabs[0].url;
-        const isSupported =
+        const isYt =
           u.includes("youtube.com/watch") ||
           u.includes("youtube.com/shorts/") ||
-          u.includes("youtu.be/") ||
-          u.includes("tiktok.com/") ||
-          u.includes("instagram.com/reel/") ||
-          u.includes("instagram.com/reels/") ||
-          u.includes("instagram.com/p/") ||
-          u.includes("twitter.com/") ||
-          u.includes("x.com/") ||
-          u.includes("facebook.com/watch") ||
-          u.includes("facebook.com/reel");
-        if (isSupported) {
+          u.includes("youtube.com/live/") ||
+          u.includes("youtu.be/");
+        if (isYt) {
           inputVideoUrl.value = u;
           searchSubtitles(u);
         }

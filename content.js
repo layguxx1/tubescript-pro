@@ -655,8 +655,8 @@
     header.className = "subtrans-modal-header";
     header.innerHTML = `
       <div class="subtrans-header-title">
-        <span class="subtrans-header-badge">v3.1 PRO</span>
-        <h3>Transcrições & Whisper AI</h3>
+        <span class="subtrans-header-badge">v4.1</span>
+        <h3>TubeScript Pro</h3>
       </div>
       <button class="subtrans-btn-close" id="subtrans-btn-close-modal" title="Fechar">✕</button>
     `;
@@ -733,10 +733,11 @@
     `;
     container.appendChild(videoCard);
 
-    // Whisper AI 1-Click Audio Transcription Banner (Always available, highlighted if 0 subtitles)
+    // Whisper AI banner apenas quando o vídeo não tem legenda pronta (evita poluição visual)
+    const hasSubs = data.totalSubtitles > 0;
     const aiBanner = document.createElement("div");
     aiBanner.className = "subtrans-ai-banner";
-    const hasSubs = data.totalSubtitles > 0;
+    aiBanner.style.display = hasSubs ? "none" : "flex";
     aiBanner.innerHTML = `
       <div class="subtrans-ai-info">
         <strong>🎙️ ${hasSubs ? "Quer transcrever o áudio direto com IA?" : "Vídeo sem legenda oculta (CC) pronta!"}</strong>

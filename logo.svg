@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#131622"/>
+      <stop offset="100%" stop-color="#0b0d14"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="24" y1="24" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base Squircle -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGrad)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" stroke="url(#accentGrad)" stroke-opacity="0.45" stroke-width="3"/>
+
+  <!-- Play Mark (Video) -->
+  <path d="M32 39.5C32 35.8 36.1 33.6 39.2 35.6L61.5 49.8C64.4 51.6 64.4 55.9 61.5 57.7L39.2 71.9C36.1 73.9 32 71.7 32 68V39.5Z" fill="url(#accentGrad)"/>
+
+  <!-- Transcript Lines (Script) -->
+  <rect x="70" y="38" width="28" height="8" rx="4" fill="#f3f4f6"/>
+  <rect x="70" y="54" width="22" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="32" y="82" width="66" height="8" rx="4" fill="#f3f4f6"/>
+</svg>
